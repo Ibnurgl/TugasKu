@@ -6,7 +6,10 @@
 
 package tampilan;
 
+
 import database.TugasController;
+import database.Koneksi;
+
 
 /**
  *
@@ -14,16 +17,19 @@ import database.TugasController;
  */
 public class FormTugas extends javax.swing.JFrame {
 
-    private final TugasController controller = new TugasController();
+        private final database.TugasController controller;
+
+    public FormTugas() {
+        initComponents();
+        org.springframework.context.ApplicationContext ctx =
+                new org.springframework.context.annotation.AnnotationConfigApplicationContext(config.AppConfig.class);
+        controller = ctx.getBean(database.TugasController.class);
+        tampilData();
+    }e final TugasController controller = new TugasController();
 
     /**
      * Creates new form FormTugas
      */
-    public FormTugas() {
-        initComponents();
-        tampilData();
-    }
-
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -87,6 +93,11 @@ public class FormTugas extends javax.swing.JFrame {
         });
 
         btnUbah.setText("Ubah");
+        btnUbah.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnUbahActionPerformed(evt);
+            }
+        });
 
         btnHapus.setText("Hapus");
         btnHapus.addActionListener(new java.awt.event.ActionListener() {
@@ -96,6 +107,11 @@ public class FormTugas extends javax.swing.JFrame {
         });
 
         btnReset.setText("Reset");
+        btnReset.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnResetActionPerformed(evt);
+            }
+        });
 
         tblTugas.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -196,6 +212,7 @@ public class FormTugas extends javax.swing.JFrame {
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
         // 
+
         try {
             controller.simpan(txtNamaTugas.getText(),
                     cbMatkul.getSelectedItem().toString(),
@@ -210,40 +227,64 @@ public class FormTugas extends javax.swing.JFrame {
         } catch (Exception e) {
             javax.swing.JOptionPane.showMessageDialog(null, "Gagal menyimpan: " + e.getMessage());
         }
+
+            try {
+        java.sql.Connection conn = Koneksi.getKoneksi();
+        String sql = "INSERT INTO tugas (nama_tugas, mata_kuliah, deadline) VALUES (?, ?, ?)";
+        java.sql.PreparedStatement pst = conn.prepareStatement(sql);
+
+        // Mengambil teks dari form antarmuka
+        pst.setString(1, txtNamaTugas.getText());
+        pst.setString(2, cbMatkul.getSelectedItem().toString());
+        pst.setString(3, txtDeadline.getText());
+
+        pst.execute();
+        javax.swing.JOptionPane.showMessageDialog(null, "Data Tugas Berhasil Disimpan!");
+
+        // Mengosongkan form setelah simpan
+        txtNamaTugas.setText("");
+        txtDeadline.setText("");
+        cbMatkul.setSelectedIndex(0);
+
+    } catch (Exception e) {
+        javax.swing.JOptionPane.showMessageDialog(null, "Gagal menyimpan: " + e.getMessage());
+    }
+
     }//GEN-LAST:event_btnSimpanActionPerformed
 
     private void txtNamaTugasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNamaTugasActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtNamaTugasActionPerformed
 
-    private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
-        // TODO add your handling code here:
+    private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {
         try {
-        // Cek apakah kolom nama tugas kosong
-        if (txtNamaTugas.getText().isEmpty()) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Pilih atau ketik Nama Tugas yang ingin dihapus!");
-            return;
-        }
+            // Cek apakah kolom nama tugas kosong
+            if (txtNamaTugas.getText().isEmpty()) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Pilih atau ketik Nama Tugas yang ingin dihapus!");
+                return;
+            }
 
-        // Memunculkan pop-up konfirmasi
-        int konfirmasi = javax.swing.JOptionPane.showConfirmDialog(this, "Yakin ingin menghapus tugas ini?", "Konfirmasi", javax.swing.JOptionPane.YES_NO_OPTION);
-        
-        if (konfirmasi == javax.swing.JOptionPane.YES_OPTION) {
-            // Menghapus berdasarkan teks di txtNamaTugas (via Hibernate)
-            controller.hapus(txtNamaTugas.getText());
-            
-            javax.swing.JOptionPane.showMessageDialog(this, "Data Tugas Berhasil Dihapus!");
-            
-            // Kosongkan form dan refresh tabel
-            txtNamaTugas.setText("");
-            txtDeadline.setText("");
-            cbMatkul.setSelectedIndex(0);
-            tampilData();
+            // Memunculkan pop-up konfirmasi
+            int konfirmasi = javax.swing.JOptionPane.showConfirmDialog(this,
+                    "Yakin ingin menghapus tugas ini?", "Konfirmasi",
+                    javax.swing.JOptionPane.YES_NO_OPTION);
+
+            if (konfirmasi == javax.swing.JOptionPane.YES_OPTION) {
+                // Menghapus berdasarkan teks di txtNamaTugas (via Hibernate)
+                controller.hapus(txtNamaTugas.getText());
+
+                javax.swing.JOptionPane.showMessageDialog(this, "Data Tugas Berhasil Dihapus!");
+
+                // Kosongkan form dan refresh tabel
+                txtNamaTugas.setText("");
+                txtDeadline.setText("");
+                cbMatkul.setSelectedIndex(0);
+                tampilData();
+            }
+        } catch (Exception e) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Gagal menghapus: " + e.getMessage());
         }
-    } catch (Exception e) {
-        javax.swing.JOptionPane.showMessageDialog(this, "Gagal menghapus: " + e.getMessage());
     }
-    }//GEN-LAST:event_btnHapusActionPerformed
 
     private void txtDeadlineActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtDeadlineActionPerformed
         // TODO add your handling code here:
@@ -268,6 +309,14 @@ public class FormTugas extends javax.swing.JFrame {
         System.out.println("Error klik tabel: " + e.getMessage());
     }
     }//GEN-LAST:event_tblTugasMouseClicked
+
+    private void btnResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnResetActionPerformed
+
+    private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnUbahActionPerformed
 
     /**
      * @param args the command line arguments
@@ -342,6 +391,22 @@ public class FormTugas extends javax.swing.JFrame {
         }
 
         // Pasang model data ke JTable
+        String sql = "SELECT * FROM tugas";
+        java.sql.Connection conn = database.Koneksi.getKoneksi(); 
+        java.sql.Statement stm = conn.createStatement();
+        java.sql.ResultSet res = stm.executeQuery(sql);
+
+        // Memasukkan data dari MySQL baris demi baris ke tabel GUI
+        while (res.next()) {
+            model.addRow(new Object[]{
+                no++,
+                res.getString("nama_tugas"),
+                res.getString("mata_kuliah"),
+                res.getString("deadline")
+            });
+        }
+        
+        // Pasang model data ke JTable (sesuaikan 'tblTugas' dengan nama variabel JTable Anda)
         tblTugas.setModel(model); 
         
     } catch (Exception e) {

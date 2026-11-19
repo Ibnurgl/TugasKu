@@ -2,55 +2,35 @@ package database;
 
 import java.util.List;
 import org.hibernate.Session;
-import org.hibernate.Transaction;
+import org.hibernate.SessionFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
 
-/**
- * Akses data tabel "tugas" menggunakan Hibernate.
- */
+@Repository
 public class TugasDAO {
 
+    @Autowired
+    private SessionFactory sessionFactory;
+
+    private Session session() {
+        return sessionFactory.getCurrentSession();
+    }
+
     public void simpan(Tugas tugas) {
-        Transaction tx = null;
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            tx = session.beginTransaction();
-            session.save(tugas);
-            tx.commit();
-        } catch (RuntimeException e) {
-            if (tx != null) tx.rollback();
-            throw e;
-        }
+        session().save(tugas);
     }
 
     public void ubah(Tugas tugas) {
-        Transaction tx = null;
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            tx = session.beginTransaction();
-            session.update(tugas);
-            tx.commit();
-        } catch (RuntimeException e) {
-            if (tx != null) tx.rollback();
-            throw e;
-        }
+        session().update(tugas);
     }
 
     public int hapusByNama(String namaTugas) {
-        Transaction tx = null;
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            tx = session.beginTransaction();
-            int jumlah = session.createQuery("DELETE FROM Tugas WHERE namaTugas = :nama")
-                    .setParameter("nama", namaTugas)
-                    .executeUpdate();
-            tx.commit();
-            return jumlah;
-        } catch (RuntimeException e) {
-            if (tx != null) tx.rollback();
-            throw e;
-        }
+        return session().createQuery("DELETE FROM Tugas WHERE namaTugas = :nama")
+                .setParameter("nama", namaTugas)
+                .executeUpdate();
     }
 
     public List<Tugas> semua() {
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            return session.createQuery("FROM Tugas ORDER BY id", Tugas.class).list();
-        }
+        return session().createQuery("FROM Tugas ORDER BY id", Tugas.class).list();
     }
 }
