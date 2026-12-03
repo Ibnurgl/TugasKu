@@ -32,7 +32,7 @@
             <version>8.4.0</version>
         </dependency>
 
-        <!-- Dibutuhkan Hibernate 5 saat dijalankan di Java 9+ (JAXB sudah dihapus dari JDK) -->
+        <!-- Dibutuhkan Hibernate 5 saat dijalankan di Java 9+  -->
         <dependency>
             <groupId>javax.xml.bind</groupId>
             <artifactId>jaxb-api</artifactId>
@@ -53,6 +53,20 @@
             <groupId>org.springframework</groupId>
             <artifactId>spring-orm</artifactId>
             <version>5.3.39</version>
+        </dependency>
+
+        <!-- JasperReports -->
+        <dependency>
+            <groupId>net.sf.jasperreports</groupId>
+            <artifactId>jasperreports</artifactId>
+            <version>6.20.6</version>
+        </dependency>
+
+        <!-- FlatLaf Look and Feel -->
+        <dependency>
+            <groupId>com.formdev</groupId>
+            <artifactId>flatlaf</artifactId>
+            <version>3.7.1</version>
         </dependency>
     </dependencies>
 
